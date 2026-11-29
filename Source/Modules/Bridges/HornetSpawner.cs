@@ -194,6 +194,12 @@ public sealed class HornetSpawner : ModuleBase {
         // Wire gm.hero_ctrl + bare CameraController.camTarget so Silksong's hazard respawn flow
         // (PlayerDeadFromHazard -> HazardRespawn) runs without NullRefs.
         SilksongBootstrap.SetHeroCtrl(heroController!);
+        heroController.OnHazardDeath += () => GameCameras.instance.cameraController.FreezeInPlace();
+        heroController.OnHazardRespawn += () => {
+            var cam = GameCameras.instance.cameraController;
+            cam.camTarget.mode = CameraTarget.TargetMode.FOLLOW_HERO;
+            cam.PositionToHero(false);
+        };
 
         ApplyColliderHeight();
         NeutralizeAmbientTint(hornetInstance);

@@ -43,6 +43,7 @@ public sealed class HeroTargetModule : ModuleBase {
         Detour(typeof(CameraController),
             "LateUpdate",
             (Action<Action<CameraController>, CameraController>)OnCameraUpdate);
+        Detour(typeof(CameraController), nameof(CameraController.ReleaseLock), OnReleaseLock);
 
         Detour(typeof(GetPosition), nameof(GetPosition.DoGetPosition), OnGetPosition);
         Detour(typeof(GetPosition2D), nameof(GetPosition2D.DoGetPosition), OnGetPosition2D);
@@ -199,26 +200,29 @@ public sealed class HeroTargetModule : ModuleBase {
         var savedPosition = kt.position;
         var savedVelocity = knight.current_velocity;
         var savedTransitionState = knight.transitionState;
-        var (falling, lookingUp, lookingDown, facingRight, dashing) =
-            (ks.falling, ks.lookingUp, ks.lookingDown, ks.facingRight, ks.dashing);
+        var (falling, lookingUp, lookingDown, facingRight, dashing, hazardDeath) =
+            (ks.falling, ks.lookingUp, ks.lookingDown, ks.facingRight, ks.dashing, ks.hazardDeath);
 
         kt.position = hornet.transform.position;
         knight.current_velocity = hornet.current_velocity;
         knight.transitionState = (HeroTransitionState)hornet.transitionState;
         // Silksong sets `falling` at zero vertical velocity too (hanging on a ledge); HK only while moving down, and its
         // fall catch would yank the camera down to her.
-        (ks.falling, ks.lookingUp, ks.lookingDown, ks.facingRight, ks.dashing) =
-            (hs.falling && hornet.current_velocity.y < 0f, hs.lookingUp, hs.lookingDown, hs.facingRight, hs.dashing);
+        (ks.falling, ks.lookingUp, ks.lookingDown, ks.facingRight, ks.dashing, ks.hazardDeath) =
+            (hs.falling && hornet.current_velocity.y < 0f, hs.lookingUp, hs.lookingDown, hs.facingRight, hs.dashing, hs.hazardDeath);
         try {
             orig(self);
         } finally {
             kt.position = savedPosition;
             knight.current_velocity = savedVelocity;
             knight.transitionState = savedTransitionState;
-            (ks.falling, ks.lookingUp, ks.lookingDown, ks.facingRight, ks.dashing) =
-                (falling, lookingUp, lookingDown, facingRight, dashing);
+            (ks.falling, ks.lookingUp, ks.lookingDown, ks.facingRight, ks.dashing, ks.hazardDeath) =
+                (falling, lookingUp, lookingDown, facingRight, dashing, hazardDeath);
         }
     }
+
+    private void OnReleaseLock(Action<CameraController, CameraLockArea> orig, CameraController self, CameraLockArea area) =>
+        OnCameraUpdate<CameraController>(c => orig(c, area), self);
 
     #endregion
 
