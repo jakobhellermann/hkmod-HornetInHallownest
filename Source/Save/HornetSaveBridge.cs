@@ -103,6 +103,7 @@ public sealed class HornetSaveBridge : ModuleBase {
 
     private static void Resync() {
         PlayerDataSyncModule.SyncHkToSs();
+        CurrencyModule.Resync();
         ProgressionModule.Apply();
         HudRefresh.ResetHealthHud();
         HudRefresh.RefreshMaxSilkHud();

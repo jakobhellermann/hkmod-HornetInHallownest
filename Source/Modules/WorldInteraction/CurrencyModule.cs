@@ -101,6 +101,11 @@ public sealed class CurrencyModule : ModuleBase {
         }
     }
 
+    internal static void Resync() {
+        SPlayerData.instance.geo = PlayerData.instance.geo;
+        SCurrencyCounter.RefreshStartCount(SCurrencyType.Money);
+    }
+
     private static int OnSetInt(string name, int value) {
         if (name != "geo") return value;
 
