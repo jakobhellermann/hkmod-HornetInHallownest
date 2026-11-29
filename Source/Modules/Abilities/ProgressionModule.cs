@@ -159,12 +159,21 @@ public sealed class ProgressionModule : ModuleBase {
         }
 
         if (HeroSwitch.HornetActive && prefab && prefab.name == CharmTutorialMsg && CharmTool(self) is { } tool) {
-            Silksong::ToolTutorialMsg.Spawn(tool);
+            var awaitsInput = FindLaterAction<SetFsmBool>(self, set => set.variableName.Value == "Input")?.setValue.Value == true;
+            Silksong::ToolTutorialMsg.Spawn(tool, awaitsInput ? RegainControlAfterTutorial : null);
             self.Finish();
             return;
         }
 
         orig(self);
+    }
+
+    private static void RegainControlAfterTutorial() {
+        Silksong::GameCameras.instance.HUDIn();
+        var hero = HornetSpawner.Hornet!;
+        hero.RegainControl();
+        hero.StartAnimationControl();
+        PlayerData.instance.SetBool(nameof(PlayerData.disablePause), false);
     }
 
     private static SToolItem? CharmTool(CreateObject create) {
