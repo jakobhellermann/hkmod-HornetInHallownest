@@ -161,6 +161,7 @@ public class HornetInHallownest() : Mod("HornetInHallownest"),
         moduleHost.Add(new MinorFixesModule());
 #if HK1578
         moduleHost.Add(new AnimatorSafetyModule());
+        moduleHost.Add(new Tk2dAnimationChangedModule());
         moduleHost.Add(new GateFacingModule());
 #endif
         moduleHost.Add(new PlayerDataSyncModule());

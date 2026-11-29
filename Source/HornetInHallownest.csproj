@@ -138,6 +138,7 @@
         </MSBuild>
         <ItemGroup>
             <ManagedInstallFile Include="@(UnityCompatAssembly)"/>
+            <Reference Include="@(UnityCompatAssembly)" Private="false"/>
         </ItemGroup>
     </Target>
 

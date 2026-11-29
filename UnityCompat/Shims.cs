@@ -66,7 +66,7 @@ public static class HornetCompat {
     public static bool DownloadHandlerAssetBundle_get_isDownloadComplete(DownloadHandlerAssetBundle self) => self.isDone;
 
     // tk2dSpriteAnimator events (Silksong's tk2d). Completed/EventTriggered are bridged onto HK's equivalent Action
-    // fields; AnimationChanged and FrameChanged have no HK equivalent and never fire.
+    // fields, AnimationChanged is kept in Tk2dAnimationChanged, FrameChanged has no HK equivalent and never fires.
 
     private static readonly Dictionary<(object, Delegate), Delegate> bridged = new Dictionary<(object, Delegate), Delegate>();
 
@@ -96,9 +96,11 @@ public static class HornetCompat {
         bridged.Remove((self, handler));
     }
 
-    public static void tk2dSpriteAnimator_add_AnimationChanged(tk2dSpriteAnimator self, Tk2dAnimationChangedDelegate handler) { }
+    public static void tk2dSpriteAnimator_add_AnimationChanged(tk2dSpriteAnimator self, Tk2dAnimationChangedDelegate handler) =>
+        Tk2dAnimationChanged.Add(self, handler);
 
-    public static void tk2dSpriteAnimator_remove_AnimationChanged(tk2dSpriteAnimator self, Tk2dAnimationChangedDelegate handler) { }
+    public static void tk2dSpriteAnimator_remove_AnimationChanged(tk2dSpriteAnimator self, Tk2dAnimationChangedDelegate handler) =>
+        Tk2dAnimationChanged.Remove(self, handler);
 
     public static Action<tk2dSpriteAnimator, tk2dSpriteAnimationClip, int, int> tk2dSpriteAnimator_get_FrameChanged(tk2dSpriteAnimator self) => null;
 

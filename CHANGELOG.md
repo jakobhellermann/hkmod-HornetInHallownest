@@ -17,6 +17,7 @@
 - 1.5.78: Fix broken scene transitions when WeaverCore is installed
 - 1.5.78: Fix the pause menu opening over hornet's inventory when DebugMod enables the cursor
 - 1.5.78: Fix inventory looking faded
+- 1.5.78: Fix softlock when dying to dream platforms
 
 ## v0.6.0
 - Apply HUD Scale setting to hornet

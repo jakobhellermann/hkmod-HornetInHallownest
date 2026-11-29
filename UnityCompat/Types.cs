@@ -234,4 +234,25 @@ namespace UnityEngine.Compat {
     public delegate void Tk2dAnimationEventDelegate(tk2dSpriteAnimator animator, tk2dSpriteAnimationClip clip, int frame);
 
     public delegate void Tk2dAnimationChangedDelegate(tk2dSpriteAnimator animator, tk2dSpriteAnimationClip previousClip, tk2dSpriteAnimationClip newClip);
+
+    // Silksong's tk2dSpriteAnimator.AnimationChanged, which HK's tk2d lacks.
+    public static class Tk2dAnimationChanged {
+        private sealed class Handlers {
+            public Tk2dAnimationChangedDelegate Value;
+        }
+
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<tk2dSpriteAnimator, Handlers> handlers =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<tk2dSpriteAnimator, Handlers>();
+
+        public static void Add(tk2dSpriteAnimator animator, Tk2dAnimationChangedDelegate handler) =>
+            handlers.GetOrCreateValue(animator).Value += handler;
+
+        public static void Remove(tk2dSpriteAnimator animator, Tk2dAnimationChangedDelegate handler) {
+            if (handlers.TryGetValue(animator, out var registered)) registered.Value -= handler;
+        }
+
+        public static void Raise(tk2dSpriteAnimator animator, tk2dSpriteAnimationClip previousClip, tk2dSpriteAnimationClip newClip) {
+            if (handlers.TryGetValue(animator, out var registered)) registered.Value?.Invoke(animator, previousClip, newClip);
+        }
+    }
 }
