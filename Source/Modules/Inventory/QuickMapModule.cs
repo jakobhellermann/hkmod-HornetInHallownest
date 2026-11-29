@@ -172,7 +172,7 @@ public sealed class QuickMapModule : ModuleBase {
 
     // Silksong's map pane only shows Pharloom; it's listed while HK's map is owned.
     private static bool OnPaneIsAvailable(Func<SInventoryPane, bool> orig, SInventoryPane self) {
-        if (HeroSwitch.HornetActive && IsMapPane(self)) return PlayerData.instance.hasMap;
+        if (HeroSwitch.HornetActive && IsMapPane(self)) return PlayerData.instance.GetBool(nameof(PlayerData.hasMap));
         return orig(self);
     }
 
@@ -300,7 +300,7 @@ public sealed class QuickMapModule : ModuleBase {
     private static bool OnCanQuickMap(Func<SHeroController, bool, bool> orig, SHeroController self, bool onBench) {
         var pd = SPlayerData.instance;
         var mapAllRooms = pd.mapAllRooms;
-        pd.mapAllRooms = PlayerData.instance.hasMap;
+        pd.mapAllRooms = PlayerData.instance.GetBool(nameof(PlayerData.hasMap));
         try {
             return orig(self, onBench);
         } finally {
