@@ -39,7 +39,7 @@ public sealed class ProgressionModule : ModuleBase {
     private static readonly Queue<(Action<Action> Spawn, Action? AfterMsg)> heldMsgs = new();
     private static bool isHeldMsgShown;
     private const string GetItemMsgEnd = "GET ITEM MSG END";
-    private const string MemoryLocket = "Crest Socket Unlocker";
+    internal const string MemoryLocket = "Crest Socket Unlocker";
     private const string PromptsBundle = "prompts_assets_all.bundle";
     private const string PowerUpMsgPath = "Assets/Prefabs/UI/Hornet UI/Ancestral_Art_Get_Prompt.prefab";
     private const string ExtraSlotMsgPath = "Assets/Prefabs/UI/Messages/Extra Tool Slot UI Msg.prefab";
@@ -178,7 +178,11 @@ public sealed class ProgressionModule : ModuleBase {
 
     private static SToolItem? CharmTool(CreateObject create) {
         var charm = FindLaterAction<SetFsmInt>(create, setId => setId.variableName.Value == "ID");
-        var rule = charm == null ? null : ToolRules.FirstOrDefault(r => r.Flags.Contains(Charm(charm.setValue.Value)));
+        return charm == null ? null : ToolForCharm(charm.setValue.Value);
+    }
+
+    internal static SToolItem? ToolForCharm(int charmId) {
+        var rule = ToolRules.FirstOrDefault(r => r.Flags.Contains(Charm(charmId)));
         return rule == null ? null : SToolItemManager.GetToolByName(rule.Reward);
     }
 

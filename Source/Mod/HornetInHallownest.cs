@@ -168,6 +168,7 @@ public class HornetInHallownest() : Mod("HornetInHallownest"),
         moduleHost.Add(new ProgressionModule());
         moduleHost.Add(new ToolCharmBridgeModule());
         moduleHost.Add(new CurrencyModule());
+        moduleHost.Add(new ShopItemsModule());
         moduleHost.Add(new EssenceCounterModule());
         moduleHost.Add(new SortingLayerModule());
 #if HK1512620

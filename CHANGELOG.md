@@ -4,6 +4,7 @@
 
 - Add mod options for unlocking all tools or crests
 - Add mod options to disable shrinking to the knight's height
+- Show rewards for hornet in shops when she is active
 - Fix camera moving weirdly on hazard respawns
 - Fix softlock when buying your first tool in a shop
 - Fix only one lifeblood mask from several lifeblood enemies killed at once
