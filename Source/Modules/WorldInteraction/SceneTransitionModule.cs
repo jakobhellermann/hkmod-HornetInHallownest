@@ -335,6 +335,7 @@ public sealed class SceneTransitionModule : ModuleBase {
                 // swaps it for "door_dreamReturnGG*").
                 lieDownArrival = fromMaskBreak || knight.GetEntryGateName().StartsWith("door_dreamReturn", StringComparison.Ordinal);
                 RegainForEntry(hornet);
+                hornet.ResetSceneExitedStates();
                 hornet.EnterSceneDreamGate();
                 StartCoroutine(lieDownArrival ? PlayLieDownArrival(hornet) : PlayDreamArrival(hornet));
             }
