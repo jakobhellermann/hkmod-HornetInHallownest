@@ -80,6 +80,8 @@ public class HornetInHallownest() : Mod("HornetInHallownest"),
                 s => s.UnlockAllTools, (s, v) => s.UnlockAllTools = v, () => ProgressionModule.Apply()),
             GetBoolMenu("Knight height", "Reduce hornets size to the one of the Knight, to fit through low passages.",
                 s => s.KnightHeight, (s, v) => s.KnightHeight = v, HornetSpawner.ApplyColliderHeight),
+            GetBoolMenu("Lore Accurate Hornet", "Double all damage taken by Hornet.",
+                s => s.LoreAccurateHornet, (s, v) => s.LoreAccurateHornet = v, () => { }),
         ];
     }
 
@@ -195,6 +197,7 @@ public class HornetInHallownest() : Mod("HornetInHallownest"),
         moduleHost.Add(new HeroBroadcastModule());
         moduleHost.Add(new SceneFixesModule());
         moduleHost.Add(new ContactDamageModule());
+        moduleHost.Add(new LoreAccurateHornetModule());
         moduleHost.Add(new GodhomeDifficultyBridgeModule());
         moduleHost.Add(new SwimModule());
         moduleHost.Add(new ShadowDashModule());
