@@ -2,8 +2,10 @@
 
 ## _Unreleased_
 
+## 0.7.0
 - Add mod options for unlocking all tools or crests
 - Add mod options to disable shrinking to the knight's height
+- Add mod option for "Lore accurate" mode, currently double damage but might be expanded to dialogue changes etc. in the future
 - Show rewards for hornet in shops when she is active
 - Fix camera moving weirdly on hazard respawns
 - Fix softlock when buying your first tool in a shop
