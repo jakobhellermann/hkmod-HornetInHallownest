@@ -17,6 +17,20 @@ SRC="/home/jakob/dev/hk/mods/HornetInHallownest/Source"
 BUILDLOG=/tmp/reload-build.log
 MSG="${1:-reload}"
 
+if [ "$(uname)" = Darwin ]; then
+	DATADIR="$HOME/Library/Application Support/unity.Team Cherry.Hollow Knight"
+else
+	DATADIR="$HOME/.config/unity3d/Team Cherry/Hollow Knight"
+fi
+if ! grep -q '"EnableHotReload": true' "$DATADIR/ModdingApi.GlobalSettings.json"; then
+	echo "hot reload is off (EnableHotReload in $DATADIR/ModdingApi.GlobalSettings.json), a build won't reload the mod" >&2
+	exit 1
+fi
+if ! curl -sf -m 2 localhost:8201/routes >/dev/null; then
+	echo "the mod's debug server isn't up, start the game with tools/clean-reload.sh" >&2
+	exit 1
+fi
+
 # 1. Isolate the reload: checkpoint everything logged so far (no-op if nothing new).
 logsnap commit -m "pre-reload"
 
@@ -34,7 +48,7 @@ echo "build ok — waiting for hot-reload + respawn"
 
 # 3. Block until the hot-reload re-spawns Hornet, then until the follow-up burst goes quiet, then checkpoint.
 #    --at-most bounds it (e.g. reloading at the menu won't auto-respawn -> the wait gives up and the script ends).
-logsnap commit -m "$MSG" --wait-for "[HornetSpawner] instantiated" --settle 200ms --at-most 20s
+logsnap commit -m "$MSG" --wait-for "[HornetSpawner] instantiated" --wait-for "[ModuleHost] init 'spawn'" --settle 200ms --at-most 20s
 
 if [ -n "$ACTIVE" ]; then
 	curl -sf -d '' -X POST "localhost:8201/switch?who=$ACTIVE" >/dev/null && echo "restored $ACTIVE as the active hero"
