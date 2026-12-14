@@ -20,8 +20,8 @@ jobs:
 
       - name: Build zips
         run: |
-          dotnet publish Source/HornetInHallownest.csproj -c Release -f hk1512620
-          dotnet publish Source/HornetInHallownest.csproj -c Release -f hk1578
+          dotnet publish Source/HornetInHallownest.csproj -c Release -f hk1512620 -p:CheckSilksongCompat=true
+          dotnet publish Source/HornetInHallownest.csproj -c Release -f hk1578 -p:CheckSilksongCompat=true
 
       - uses: actions/upload-artifact@v7
         with:

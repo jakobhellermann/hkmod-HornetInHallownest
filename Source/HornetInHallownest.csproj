@@ -3,6 +3,14 @@
     <Import Project="../HollowKnight.TargetFrameworks.props"/>
 
     <PropertyGroup>
+        <!-- -p:CheckSilksongCompat=true also compiles against each SilksongCompatVersion -->
+        <SilksongVersion Condition="'$(SilksongVersion)' == ''">1.1.33404</SilksongVersion>
+    </PropertyGroup>
+    <ItemGroup>
+        <SilksongCompatVersion Include="1.0.30000"/>
+    </ItemGroup>
+
+    <PropertyGroup>
         <!-- One assembly per game version, see HollowKnight.TargetFrameworks.props -->
         <TargetFrameworks>hk1512620;hk1578</TargetFrameworks>
         <AssemblyTitle>HornetInHallownest</AssemblyTitle>
@@ -31,12 +39,11 @@
         <SilksongManaged Condition="'$(SilksongManaged)' == ''">$(SilksongGamePath)/Hollow Knight Silksong_Data/Managed</SilksongManaged>
 
         <!-- Assembly references: Use full local-refs when present, otherwise fall back to committed stubs for CI -->
-        <CiRefs>$(MSBuildProjectDirectory)/../ci-refs</CiRefs>
-        <CiRefsLib Condition="'$(CiRefsLib)' == ''">$(CiRefs)/lib</CiRefsLib>
-        <LocalRefs Condition="'$(LocalRefs)' == ''">$(MSBuildProjectDirectory)/../local-refs</LocalRefs>
+        <CiRefs>$(MSBuildProjectDirectory)/../ci-refs/$(SilksongVersion)/$(TargetFramework)</CiRefs>
+        <LocalRefs Condition="'$(LocalRefs)' == ''">$(MSBuildProjectDirectory)/../local-refs/$(SilksongVersion)/$(TargetFramework)</LocalRefs>
         <SilksongManaged Condition="!Exists('$(SilksongManaged)')">$(PkgSilksong_GameLibs)/ref/netstandard2.1</SilksongManaged>
         <RefsDir Condition="'$(RefsDir)' == '' And Exists('$(LocalRefs)/Silksong.Assembly-CSharp.dll')">$(LocalRefs)</RefsDir>
-        <RefsDir Condition="'$(RefsDir)' == ''">$(CiRefsLib)</RefsDir>
+        <RefsDir Condition="'$(RefsDir)' == ''">$(CiRefs)</RefsDir>
         <!-- Silksong-only assemblies referenced directly; HK 1.5.78 needs the downgraded copies from its refs -->
         <SilksongDeps Condition="'$(TargetFramework)' == 'hk1578'">$(RefsDir)</SilksongDeps>
         <SilksongDeps Condition="'$(SilksongDeps)' == ''">$(SilksongManaged)</SilksongDeps>
@@ -71,7 +78,7 @@
     <ItemGroup Condition="'$(TargetFramework)' == 'hk1578'">
         <!-- Optional dependency: only touched when the HKMP mod is loaded -->
         <Reference Include="HKMP" Private="false">
-            <HintPath>$(RefsDir)/HKMP.dll</HintPath>
+            <HintPath>$(MSBuildProjectDirectory)/../ci-refs/HKMP.dll</HintPath>
         </Reference>
     </ItemGroup>
 
@@ -118,16 +125,10 @@
     <Target Name="GenerateLocalRefs" DependsOnTargets="BuildUnityCompat">
         <Error Condition="!Exists('$(SilksongManaged)')" Text="Silksong not found at $(SilksongManaged)"/>
         <Error Condition="!Exists('$(ManagedDir)')" Text="Hollow Knight not found at $(ManagedDir)"/>
-        <ItemGroup>
-            <StaleRef Include="$(LocalRefs)/*.dll"/>
-        </ItemGroup>
-        <Delete Files="@(StaleRef)"/>
         <PropertyGroup>
             <ShimArg Condition="'$(TargetFramework)' == 'hk1578'">--shim &quot;@(UnityCompatAssembly)&quot;</ShimArg>
         </PropertyGroup>
-        <Exec Command="dotnet run -c Release --project &quot;$(MSBuildProjectDirectory)/../tools/SilksongAssemblyBuilder&quot; -- --hk &quot;$(ManagedDir)&quot; --silksong &quot;$(SilksongManaged)&quot; $(ShimArg) --out &quot;$(LocalRefs)&quot;"/>
-        <Error Condition="'$(TargetFramework)' == 'hk1578' And !Exists('$(ModsDir)/HKMP/HKMP.dll')" Text="HKMP not installed at $(ModsDir)/HKMP"/>
-        <Copy Condition="'$(TargetFramework)' == 'hk1578'" SourceFiles="$(ModsDir)/HKMP/HKMP.dll;$(ModsDir)/HKMP/HKMP.xml" DestinationFolder="$(LocalRefs)"/>
+        <Exec Command="dotnet run -c Release --project &quot;$(MSBuildProjectDirectory)/../tools/SilksongAssemblyBuilder&quot; -- --hk &quot;$(ManagedDir)&quot; --silksong &quot;$(SilksongManaged)&quot; --version $(SilksongVersion) $(ShimArg) --out &quot;$(LocalRefs)&quot;"/>
     </Target>
 
     <!-- HK 1.5.78: Build UnityCompat into mod's managed/ folder, which is installed in SilksongSetup -->
@@ -150,7 +151,16 @@
         </ItemGroup>
     </Target>
 
-    <Target Name="CopyMod" AfterTargets="PostBuildEvent" Condition="'$(ModsDir)' != '' And Exists('$(ModsDir)')">
+    <Target Name="BuildSilksongCompatVersions" AfterTargets="Build" Condition="'$(CheckSilksongCompat)' == 'true' And '$(SilksongCompatBuild)' != 'true'" Outputs="%(SilksongCompatVersion.Identity)">
+        <PropertyGroup>
+            <CompatDir>$(IntermediateOutputPath)silksong-%(SilksongCompatVersion.Identity)/</CompatDir>
+        </PropertyGroup>
+        <Message Importance="high" Text="compile check against Silksong %(SilksongCompatVersion.Identity)"/>
+        <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Build"
+                 Properties="TargetFramework=$(TargetFramework);SilksongVersion=%(SilksongCompatVersion.Identity);SilksongCompatBuild=true;IntermediateOutputPath=$(CompatDir)obj/;OutputPath=$(CompatDir)bin/"/>
+    </Target>
+
+    <Target Name="CopyMod" AfterTargets="PostBuildEvent" Condition="'$(ModsDir)' != '' And Exists('$(ModsDir)') And '$(SilksongCompatBuild)' != 'true'">
         <PropertyGroup>
             <CopyDir>$(ModsDir)/HornetInHallownest</CopyDir>
         </PropertyGroup>

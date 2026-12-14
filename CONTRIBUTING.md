@@ -10,7 +10,7 @@ If you want to be able to view silksong sources in your IDE, instead of the stub
 ```sh
 dotnet msbuild -t GenerateLocalRefs
 ```
-once in order to generate the `Source/lib/Silksong.*.dll` libs from the silksong install.
+once in order to generate the `local-refs/<SilksongVersion>/<TargetFramework>/Silksong.*.dll` libs from the silksong install.
 
 ### Building
 
@@ -22,6 +22,12 @@ dotnet build -f hk1578
 dotnet build -f hk1512620
 ```
 triggering hot reload if enabled in the modding API (if using [hk-modding/api#160](https://github.com/hk-modding/api/pull/160)).
+
+The mod is built against the newest supported Silksong version (`SilksongVersion` in the csproj).
+To also check that it compiles against every older supported version (`SilksongCompatVersion`), as CI does, run
+```sh
+dotnet build -p:CheckSilksongCompat=true
+```
 
 ### Distribution
 

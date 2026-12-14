@@ -1,7 +1,10 @@
-LOCAL_REFS := $(CURDIR)/local-refs
-LOCAL_REFS_1578 := $(CURDIR)/local-refs-hk1578
+ifndef SILKSONG_VERSION
+SILKSONG_VERSION := $(shell dotnet msbuild $(CURDIR)/Source/HornetInHallownest.csproj -getProperty:SilksongVersion)
+endif
+SILKSONG_MANAGED_ARG := $(if $(SILKSONG_MANAGED),"-p:SilksongManaged=$(SILKSONG_MANAGED)")
 
-CI_REFS := $(CURDIR)/ci-refs
+LOCAL_REFS := $(CURDIR)/local-refs/$(SILKSONG_VERSION)
+CI_REFS := $(CURDIR)/ci-refs/$(SILKSONG_VERSION)
 
 # assembly-publicizer targets .NET 6
 export DOTNET_ROLL_FORWARD := Major
@@ -10,7 +13,7 @@ export DOTNET_ROLL_FORWARD := Major
 
 help:
 	@echo "HornetInHallownest asset pipeline:"
-	@echo "  make local-refs        prefix dlls with Silksong into local-refs/Silksong.*.dll (+ downgraded for hk1578), publicized"
+	@echo "  make local-refs        prefix dlls with Silksong into local-refs/<SILKSONG_VERSION>/<tf>/Silksong.*.dll (downgraded for hk1578), publicized"
 	@echo "  make ci-refs           Stub local-refs into ci-refs"
 	@echo "  make docs              regenerate tag docs"
 
@@ -25,15 +28,15 @@ docs/tags-hkss.txt:
 	rabex --steam-game 'Silksong'      file globalgamemanagers object TagManager cat --jq '$(TAGS_JQ)' | sed 's/^"//;s/"$$//' > $@
 
 local-refs:
-	dotnet msbuild $(CURDIR)/Source/HornetInHallownest.csproj -t:GenerateLocalRefs -p:TargetFramework=hk1512620
-	dotnet msbuild $(CURDIR)/Source/HornetInHallownest.csproj -t:GenerateLocalRefs -p:TargetFramework=hk1578
-	assembly-publicizer -f -o $(LOCAL_REFS) $(LOCAL_REFS)/Silksong.*.dll
-	assembly-publicizer -f -o $(LOCAL_REFS_1578) $(LOCAL_REFS_1578)/Silksong.*.dll
+	dotnet msbuild $(CURDIR)/Source/HornetInHallownest.csproj -t:GenerateLocalRefs -p:TargetFramework=hk1512620 -p:SilksongVersion=$(SILKSONG_VERSION) $(SILKSONG_MANAGED_ARG)
+	dotnet msbuild $(CURDIR)/Source/HornetInHallownest.csproj -t:GenerateLocalRefs -p:TargetFramework=hk1578 -p:SilksongVersion=$(SILKSONG_VERSION) $(SILKSONG_MANAGED_ARG)
+	assembly-publicizer -f -o $(LOCAL_REFS)/hk1512620 $(LOCAL_REFS)/hk1512620/Silksong.*.dll
+	assembly-publicizer -f -o $(LOCAL_REFS)/hk1578 $(LOCAL_REFS)/hk1578/Silksong.*.dll
 
 # Stub the references into ci-refs
 ci-refs: local-refs
 	rm -rf $(CI_REFS)
-	mkdir -p $(CI_REFS)/lib $(CI_REFS)/hk1578
-	refasmer --all -O $(CI_REFS)/lib $(LOCAL_REFS)/Silksong.*.dll
-	refasmer --all -O $(CI_REFS)/hk1578 $(LOCAL_REFS_1578)/Silksong.*.dll \
-	  $(addprefix $(LOCAL_REFS_1578)/,Unity.Addressables.dll Unity.ResourceManager.dll Newtonsoft.Json.UnityConverters.dll HKMP.dll)
+	mkdir -p $(CI_REFS)/hk1512620 $(CI_REFS)/hk1578
+	refasmer --all -O $(CI_REFS)/hk1512620 $(LOCAL_REFS)/hk1512620/Silksong.*.dll
+	refasmer --all -O $(CI_REFS)/hk1578 $(LOCAL_REFS)/hk1578/Silksong.*.dll \
+	  $(addprefix $(LOCAL_REFS)/hk1578/,Unity.Addressables.dll Unity.ResourceManager.dll Newtonsoft.Json.UnityConverters.dll)
