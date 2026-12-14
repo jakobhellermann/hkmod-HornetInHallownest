@@ -249,7 +249,8 @@ public sealed class HornetSpawner : ModuleBase {
     private static void NeutralizeAmbientTint(GameObject root) {
         var block = new MaterialPropertyBlock();
         foreach (var r in root.GetComponentsInChildren<Renderer>(true)) {
-            if (!r.sharedMaterial.IsKeywordEnabled("IS_CHARACTER")) continue;
+            // tk2d assigns the material of an inactive sprite like Linecaster's Thread Taut only once it's built
+            if (!r.sharedMaterial || !r.sharedMaterial.IsKeywordEnabled("IS_CHARACTER")) continue;
 
             // Only a property block overrides the built-in, which Unity sets to half of RenderSettings.ambientLight.
             r.GetPropertyBlock(block);
