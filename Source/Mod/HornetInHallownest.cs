@@ -143,6 +143,10 @@ public class HornetInHallownest() : Mod("HornetInHallownest"),
 
     // Initialization steps taken only after the initial restart was performed.
     private void Bootstrap() {
+        // Read at runtime to prevent inlining const
+        var silksongVersion = typeof(Silksong::Constants).GetField(nameof(Silksong::Constants.GAME_VERSION))!.GetRawConstantValue();
+        Log($"Silksong {silksongVersion}");
+
         // Must run before any MonoMod Hook is created
         playgroundHost = new GameObject("HornetInHallownest.Playground");
         Object.DontDestroyOnLoad(playgroundHost);
