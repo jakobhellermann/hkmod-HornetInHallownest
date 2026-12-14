@@ -2,7 +2,9 @@ extern alias Silksong;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
+using Mono.Cecil.Cil;
 using MonoMod.Cil;
 using MonoMod.RuntimeDetour;
 using UnityEngine;
@@ -79,6 +81,16 @@ public abstract class ModuleBase {
 
     protected ILHook ILHook(Type type, string method, ILContext.Manipulator manipulator, params Type[] paramTypes) =>
         Track(new ILHook(FindMethod(type, method, paramTypes), manipulator));
+
+    protected ILHook RewriteParameter<TSelf, TParam>(string method, string param, Func<TSelf, TParam, TParam> rewrite) =>
+        ILHook(typeof(TSelf), method, il => {
+            var arg = il.Method.Parameters.Single(p => p.Name == param);
+            var c = new ILCursor(il);
+            c.Emit(OpCodes.Ldarg_0);
+            c.Emit(OpCodes.Ldarg, arg);
+            c.EmitDelegate(rewrite);
+            c.Emit(OpCodes.Starg, arg);
+        });
 
     private static MethodInfo FindMethod(Type type, string method, Type[] paramTypes) {
         // An empty params array means "the only method with this name"; NoParams is told apart by reference.

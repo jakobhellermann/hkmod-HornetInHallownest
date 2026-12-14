@@ -91,7 +91,7 @@ public sealed class PogoModule : ModuleBase {
                 hero.RecoilRight();
                 break;
             case CollisionEnterEvent.Direction.Top:
-                if (hero.Bounce()) RecoilRandomly(hero);
+                if (SilksongCompat.Bounce(hero)) RecoilRandomly(hero);
                 else StartCoroutine(BounceWhenControlled(hero, collision.otherCollider, collision.collider));
                 break;
         }
@@ -106,7 +106,7 @@ public sealed class PogoModule : ModuleBase {
     ) {
         var deadline = Time.time + 1f;
         while (hero && hero.controlReqlinquished && Time.time < deadline) yield return null;
-        if (hero && shroom && shroom.IsTouching(heroCollider) && hero.Bounce()) RecoilRandomly(hero);
+        if (hero && shroom && shroom.IsTouching(heroCollider) && SilksongCompat.Bounce(hero)) RecoilRandomly(hero);
     }
 
     private static void RecoilRandomly(Silksong::HeroController hero) {

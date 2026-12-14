@@ -40,12 +40,7 @@ public sealed class DeathModule : ModuleBase {
 
     public override void Initialize() {
         Detour(typeof(SGameManager), nameof(SGameManager.PlayerDead), NoPlayerDead, typeof(float));
-        Detour(typeof(SHeroController),
-            "GetHeroDeathPrefab",
-            OnGetHeroDeathPrefab,
-            typeof(bool),
-            typeof(bool),
-            typeof(bool));
+        RewriteParameter<SHeroController, bool>("GetHeroDeathPrefab", "nonLethal", OnGetHeroDeathPrefab);
         USceneManager.sceneLoaded += SpawnCocoon;
         Detour(typeof(SHeroController),
             nameof(SHeroController.CocoonBroken),
@@ -97,15 +92,9 @@ public sealed class DeathModule : ModuleBase {
     // HK's dream zones end in a dream return without a shade, so Hornet loses nothing there either.
     private static bool IsDreamZone(string mapZone) => mapZone is "DREAM_WORLD" or "WHITE_PALACE" or "GODS_GLORY";
 
-    private static GameObject OnGetHeroDeathPrefab(
-        System.Func<SHeroController, bool, bool, bool, GameObject> orig,
-        SHeroController self,
-        bool nonLethal,
-        bool inMemoryScene,
-        bool isFrostDamage
-    ) {
+    private static bool OnGetHeroDeathPrefab(SHeroController self, bool nonLethal) {
         var lethal = !IsDreamZone(GameManager.instance.GetCurrentMapZone());
-        return orig(self, nonLethal && !lethal, inMemoryScene, isFrostDamage);
+        return nonLethal && !lethal;
     }
 
     // Silksong's lethal Die bookkeeping (HeroController.Die), on HK's scene and geo.
