@@ -22,7 +22,7 @@ internal static class SilksongBundles {
 
     internal static void EnsureBuilt(string setupFingerprint) {
         var fingerprint = $"{setupFingerprint}\nrepacker {GameRepacker.FormatVersion}";
-        if (ReadOrNull(FingerprintFile) == fingerprint) return;
+        if (StrictIO.ReadAllTextOrNull(FingerprintFile) == fingerprint) return;
 
         var time = Stopwatch.StartNew();
         Directory.CreateDirectory(CacheDir);
@@ -57,6 +57,4 @@ internal static class SilksongBundles {
         var aaBuild = Path.GetDirectoryName(Paths.SilksongAddressablesBundle("_"))!;
         return Path.GetFileName(Directory.GetFiles(aaBuild, "*_monoscripts.bundle").Single());
     }
-
-    private static string? ReadOrNull(string path) => File.Exists(path) ? File.ReadAllText(path) : null;
 }

@@ -1,5 +1,5 @@
-using System.IO;
 using System.Linq;
+using HornetInHallownest.Util;
 
 namespace HornetInHallownest.Core.SilksongSetup;
 
@@ -42,7 +42,7 @@ internal static class SilksongAssemblies {
     internal static readonly string[] Hk1578PlatformDeps = ["SharpDX", "SharpDX.DirectInput"];
 
     internal static string[] PresentIn(string managed, string[] names) =>
-        [.. names.Where(n => File.Exists($"{managed}/{n}.dll"))];
+        [.. names.Where(n => StrictIO.Exists($"{managed}/{n}.dll"))];
 
     // Silksong assemblies whose types conflict with HK's, installed as Silksong.*.
     internal static readonly string[] PrefixInputs = [

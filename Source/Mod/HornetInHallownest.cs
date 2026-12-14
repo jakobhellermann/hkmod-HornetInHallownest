@@ -23,6 +23,12 @@ public class HornetInHallownest() : Mod("HornetInHallownest"),
     IMenuMod,
     ILocalSettings<HornetSaveData>,
     IGlobalSettings<HornetGlobalSettings> {
+#if HK1578
+    private const string TargetHkVersion = "1.5.78";
+#elif HK1512620
+    private const string TargetHkVersion = "1.5.12620";
+#endif
+
     private readonly ModuleHost moduleHost = new();
 
     internal ModuleHost Modules => moduleHost;
@@ -122,6 +128,8 @@ public class HornetInHallownest() : Mod("HornetInHallownest"),
         Util.Log.SinkInfo = Log;
         Util.Log.SinkDebug = LogDebug;
         Util.Log.SinkError = LogError;
+
+        Log($"version {GetVersion()}, built for HK {TargetHkVersion}");
 
         Paths.SilksongInstallOverride = globalSettings.SilksongPath;
 

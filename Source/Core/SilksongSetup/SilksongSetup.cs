@@ -54,7 +54,7 @@ internal static class SilksongSetup {
         private const string FingerprintFile = "Silksong.support.fingerprint";
 
         public bool IsCurrent(string fingerprint) =>
-            ReadOrNull($"{managed}/{FingerprintFile}") == fingerprint && Installed.All(n => File.Exists($"{managed}/{n}.dll"));
+            StrictIO.ReadAllTextOrNull($"{managed}/{FingerprintFile}") == fingerprint && Installed.All(n => StrictIO.Exists($"{managed}/{n}.dll"));
 
         public void Reinstall(string fingerprint) {
             Clean();
@@ -68,7 +68,6 @@ internal static class SilksongSetup {
         }
 
         private void Remove(string path) {
-            if (!File.Exists(path)) return;
             try {
                 File.Delete(path);
             } catch (UnauthorizedAccessException) {
@@ -88,8 +87,6 @@ internal static class SilksongSetup {
                 }
             }
         }
-
-        private static string? ReadOrNull(string path) => File.Exists(path) ? File.ReadAllText(path) : null;
     }
 
     private static string FingerprintGameVersion() {

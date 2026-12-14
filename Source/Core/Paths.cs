@@ -42,8 +42,14 @@ internal static class Paths {
 
     internal static string ModFile(string name) {
         var path = $"{ModDir}/{name}";
-        if (!File.Exists(path))
-            throw new FileNotFoundException($"HornetInHallownest is missing a required file ({name}).", path);
+        if (!StrictIO.Exists(path)) {
+            var present = Directory.GetFiles(ModDir, "*", SearchOption.AllDirectories)
+                .Select(f => f.Substring(ModDir.Length + 1).Replace('\\', '/'));
+            throw new FileNotFoundException(
+                $"HornetInHallownest is missing a required file ({name}). Present in {ModDir}: {string.Join(", ", present)}",
+                path);
+        }
+
         return path;
     }
 
@@ -59,7 +65,7 @@ internal static class Paths {
             ? $"Using custom silksong path: {install}"
             : $"Using auto detected silksong path: {install}");
 
-        if (Directory.Exists(dataDir)) {
+        if (StrictIO.Exists(dataDir)) {
             CheckSamePlatform(install, dataDir);
             return dataDir;
         }
@@ -96,7 +102,7 @@ internal static class Paths {
         get {
             const string name = "HornetInHallownest.GlobalSettings.json";
             var beside = $"{ModDir}/{name}";
-            return File.Exists(beside) ? beside : $"{Application.persistentDataPath}/{name}";
+            return StrictIO.Exists(beside) ? beside : $"{Application.persistentDataPath}/{name}";
         }
     }
 
