@@ -24,6 +24,7 @@ internal static class SilksongAssemblyBuilder {
             .Append(SilksongAssemblies.Shim));
         var hostFiles = Directory.GetFiles(hostManaged, "*.dll")
             .Where(f => !installed.Contains(Path.GetFileNameWithoutExtension(f)))
+            .Where(IsAssembly)
             .ToList();
 
         using var resolver = new StrictAssemblyResolver(hostFiles.Concat(shimRefs));
@@ -47,5 +48,15 @@ internal static class SilksongAssemblyBuilder {
         new UnityDowngrader(host, shim, log).Downgrade(all);
 
         foreach (var asm in all) asm.Write($"{outDir}/{asm.Name.Name}.dll");
+    }
+
+    // On windows, Managed/ contains the `unityscenerepacker.dll` native P/Invoke library
+    private static bool IsAssembly(string path) {
+        try {
+            using var _ = ModuleDefinition.ReadModule(path);
+            return true;
+        } catch (BadImageFormatException) {
+            return false;
+        }
     }
 }
