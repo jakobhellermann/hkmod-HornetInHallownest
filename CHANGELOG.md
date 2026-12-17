@@ -2,6 +2,12 @@
 
 ## _Unreleased_
 
+## 0.7.1
+- Support using silksong 1.0.33339+ (Sea of Sorrow)
+  - fixes hornet being invisible as well as other inconsistencies
+  - New collectables aren't yet incorporated into the progression rules
+- Improve error logging
+
 ## 0.7.0
 - Add mod options for unlocking all tools or crests
 - Add mod options to disable shrinking to the knight's height
