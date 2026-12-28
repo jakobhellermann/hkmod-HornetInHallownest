@@ -3,6 +3,7 @@
 ## _Unreleased_
 - Fix hornet moving out of bounds when entering water
 - Fix hornet transitioning back into the previous room after falling into a down transition
+- 1.5.78: Fix the knight dying instantly from hazards with QoL installed
 
 ## 0.7.1
 - Support using silksong 1.0.33339+ (Sea of Sorrow)

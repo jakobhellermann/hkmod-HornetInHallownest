@@ -103,6 +103,9 @@ public class HornetInHallownest() : Mod("HornetInHallownest"),
         }
 
         moduleHost.DeinitializeAll();
+#if HK1578
+        MonoModCacheFix.Uninstall();
+#endif
 
         SilksongResources.Cleanup();
         GameCamerasBootstrap.Cleanup();
@@ -124,6 +127,9 @@ public class HornetInHallownest() : Mod("HornetInHallownest"),
     public override void Initialize() {
         if (LoadedInstance != null) return;
         LoadedInstance = this;
+#if HK1578
+        MonoModCacheFix.Install(); // before any of our hooks resolve Silksong types
+#endif
 
         Util.Log.SinkInfo = Log;
         Util.Log.SinkDebug = LogDebug;
