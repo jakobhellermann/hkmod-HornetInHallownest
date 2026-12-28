@@ -89,7 +89,12 @@ public sealed class SwimModule : ModuleBase {
             if (!hero.TryGetComponent<SWaterController>(out var wc)) return;
             if (!wc.IsInWater) {
                 SnapToSurface(hero, region, offset);
-                wc.EnterWaterRegion(EnsureCarrier());
+
+                // Silksong 1.1 moves hornet to the region's HeroSurfaceY every FixedUpdate
+                var carrierRegion = EnsureCarrier();
+                carrierRegion.transform.position = new Vector3(0f, hero.transform.position.y - SWaterRegion.ORIGINAL_HERO_OFFSET, 0f);
+                wc.EnterWaterRegion(carrierRegion);
+                
                 // so that TumbleOut's exit-recoil picks the correct side
                 wc.waterBounds = region.bounds;
             }
@@ -101,7 +106,7 @@ public sealed class SwimModule : ModuleBase {
         }
     }
 
-    // The controller never re-levels vertically, so this snap sets her depth. Prevent snapping into terrain.
+    // Silksong 1.0's controller never re-levels vertically, so this snap sets her depth. Prevent snapping into terrain.
     private void SnapToSurface(SHero hero, Collider2D region, float offset) {
         var surfaceY = region.bounds.max.y + offset;
         var p = hero.transform.position;

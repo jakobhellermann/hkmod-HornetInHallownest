@@ -1,6 +1,7 @@
 # Changelog
 
 ## _Unreleased_
+- Fix hornet moving out of bounds when entering water
 
 ## 0.7.1
 - Support using silksong 1.0.33339+ (Sea of Sorrow)
