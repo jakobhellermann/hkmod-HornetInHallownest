@@ -10,7 +10,7 @@
         <HollowKnightVersion>1.5.12620</HollowKnightVersion>
         <HollowKnightVersionName>1.5.12620</HollowKnightVersionName>
         <ModdingApiVersion>78</ModdingApiVersion>
-        <GameLibsPackageVersion>1.0.1</GameLibsPackageVersion>
+        <GameLibsPackageVersion>1.0.3</GameLibsPackageVersion>
         <TargetFrameworkIdentifier>.NETStandard</TargetFrameworkIdentifier>
         <TargetFrameworkVersion>v2.1</TargetFrameworkVersion>
     </PropertyGroup>
@@ -18,7 +18,7 @@
         <HollowKnightVersion>1.5.78.11833</HollowKnightVersion>
         <HollowKnightVersionName>1.5.78</HollowKnightVersionName>
         <ModdingApiVersion>77</ModdingApiVersion>
-        <GameLibsPackageVersion>1.0.0</GameLibsPackageVersion>
+        <GameLibsPackageVersion>1.0.3</GameLibsPackageVersion>
         <TargetFrameworkIdentifier>.NETStandard</TargetFrameworkIdentifier>
         <TargetFrameworkVersion>v2.0</TargetFrameworkVersion>
     </PropertyGroup>
