@@ -444,7 +444,7 @@ public sealed class DeathModule : ModuleBase {
         pd.isInvincible = false;
         pd.health = 1;
 
-        hc.TakeDamage(hc.gameObject,
+        SilksongCompat.TakeDamage(hc, hc.gameObject,
             Silksong::GlobalEnums.CollisionSide.left,
             1,
             Silksong::GlobalEnums.HazardType.ENEMY,
@@ -475,7 +475,7 @@ public sealed class DeathModule : ModuleBase {
         };
         var pd = Silksong::PlayerData.instance;
         pd.isInvincible = false;
-        hc.TakeDamage(hc.gameObject,
+        SilksongCompat.TakeDamage(hc, hc.gameObject,
             Silksong::GlobalEnums.CollisionSide.left,
             1,
             ss,

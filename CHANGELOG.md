@@ -7,6 +7,7 @@
 - Add option to toggle the mod in mod options
 - Fix the tools menu breaking after selecting Grimmchild charm
 - Add mod option to play with the Cursed or Cloakless crest
+- Fix hornet taking no damage on Silksong 1.0
 
 ## 0.7.1
 - Support using silksong 1.0.33339+ (Sea of Sorrow)

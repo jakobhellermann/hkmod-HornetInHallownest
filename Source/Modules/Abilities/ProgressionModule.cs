@@ -459,7 +459,7 @@ public sealed class ProgressionModule : ModuleBase {
         };
         var prefab = LoadPromptPrefab($"Assets/Prefabs/UI/Messages/{prefabName}.prefab");
         if (!prefab || !prefab.GetComponent<Silksong::ToolCrestUIMsg>()) {
-            Silksong::CollectableUIMsg.Spawn(crest);
+            SilksongCompat.SpawnCollectableMsg(crest);
             return;
         }
 
