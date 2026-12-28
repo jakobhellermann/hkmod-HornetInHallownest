@@ -80,6 +80,7 @@ public class HornetInHallownest() : Mod("HornetInHallownest"),
 
     public List<IMenuMod.MenuEntry> GetMenuData(IMenuMod.MenuEntry? toggleButtonEntry) {
         return [
+            toggleButtonEntry!.Value,
             GetBoolMenu("Unlock all crests", "All crests are usable from the start. Can be disabled later.",
                 s => s.UnlockAllCrests, (s, v) => s.UnlockAllCrests = v, () => ProgressionModule.Apply()),
             GetBoolMenu("Unlock all tools", "All tools are usable fom the start. Can be disabled later.",
