@@ -5,7 +5,9 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using HornetInHallownest.Bootstrap;
 using HornetInHallownest.Core;
+using HornetInHallownest.Save;
 using HornetInHallownest.Util;
 using HutongGames.PlayMaker;
 using HutongGames.PlayMaker.Actions;
@@ -306,6 +308,9 @@ public sealed class ProgressionModule : ModuleBase {
 
         var allCrests = settings?.UnlockAllCrests == true;
         var earnedCrests = new HashSet<string>(CrestRules.Where(r => allCrests || r.IsEarned(pd)).Select(r => r.Reward));
+        var equippedCrest = ss.CurrentCrestID;
+        var challengeCrest = settings?.ChallengeCrest ?? ChallengeCrest.Off;
+        if (challengeCrest != ChallengeCrest.Off) earnedCrests.Add(challengeCrest.ToString());
 
         foreach (var crest in SToolItemManager.GetAllCrests()) {
             if (!crest) continue;
@@ -318,11 +323,24 @@ public sealed class ProgressionModule : ModuleBase {
             }
         }
 
+        if (challengeCrest != ChallengeCrest.Off) {
+            if (ss.CurrentCrestID != challengeCrest.ToString())
+                SToolItemManager.AutoEquip(SToolItemManager.GetCrestByName(challengeCrest.ToString()), false,
+                    challengeCrest == ChallengeCrest.Cloakless);
+        }
+        else if (SToolItemManager.GetCrestByName(ss.PreviousCrestID) is { IsVisible: true } previous
+                 && SToolItemManager.GetCrestByName(ss.CurrentCrestID) is not { IsVisible: true }) {
+            SToolItemManager.SetEquippedCrest(previous.name);
+        }
+
         if (SToolItemManager.GetCrestByName(ss.CurrentCrestID) is not { IsVisible: true }) {
             var hunter = SToolItemManager.GetCrestByName(StartingCrest);
             while (hunter.IsUpgradedVersionUnlocked) hunter = hunter.upgradedVersion;
             SToolItemManager.SetEquippedCrest(hunter.name);
         }
+
+        // SilkSpool sets its Cursed look only in DrawSpool, which Silksong runs when the HUD appears
+        if (ss.CurrentCrestID != equippedCrest) HudRefresh.RefreshMaxSilkHud();
 
         var notches = pd.GetInt(nameof(PlayerData.charmSlots));
         var extraBlueSlot = notches >= ExtraBlueSlotNotches;

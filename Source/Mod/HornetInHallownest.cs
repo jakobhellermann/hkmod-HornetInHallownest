@@ -89,6 +89,16 @@ public class HornetInHallownest() : Mod("HornetInHallownest"),
                 s => s.KnightHeight, (s, v) => s.KnightHeight = v, HornetSpawner.ApplyColliderHeight),
             GetBoolMenu("Lore Accurate Hornet", "Double all damage taken by Hornet.",
                 s => s.LoreAccurateHornet, (s, v) => s.LoreAccurateHornet = v, () => { }),
+            new IMenuMod.MenuEntry {
+                Name = "Challenge crest",
+                Description = "Enable Cursed or Cloakless crest, which currently cannot be found in game",
+                Values = Enum.GetNames(typeof(ChallengeCrest)),
+                Saver = opt => {
+                    globalSettings.ChallengeCrest = (ChallengeCrest)opt;
+                    if (HornetSpawner.HornetRoot) ProgressionModule.Apply();
+                },
+                Loader = () => (int)globalSettings.ChallengeCrest,
+            },
         ];
     }
 

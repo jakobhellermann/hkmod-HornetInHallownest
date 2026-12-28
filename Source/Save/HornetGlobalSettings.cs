@@ -24,7 +24,16 @@ public sealed class HornetGlobalSettings {
     // Double all damage taken while controlling Hornet.
     public bool LoreAccurateHornet;
 
+    // Enable Cursed or Cloakless crest, which currently cannot be found in game
+    public ChallengeCrest ChallengeCrest;
+
     // When true, switching will keep both the Knight and Hornet active and controllable, however only the "primary"
     // target will be able to interact, get targeted by enemies, show HUD, etc.
     public bool BothActive;
+}
+
+public enum ChallengeCrest {
+    Off,
+    Cursed,
+    Cloakless
 }
