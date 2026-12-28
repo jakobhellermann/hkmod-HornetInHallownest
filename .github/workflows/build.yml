@@ -50,6 +50,6 @@ jobs:
         run: |
           VERSION=$(dotnet build Source/HornetInHallownest.csproj -getProperty:Version)
           if ! gh release view "v$VERSION" >/dev/null 2>&1; then
-            gh release create "v$VERSION" Source/bin/Release/HornetInHallownest-1.5.12620.zip \
+            gh release create "v$VERSION" Source/bin/Release/HornetInHallownest-1.5.12620.zip Source/bin/Release/HornetInHallownest-1.5.78.zip \
               --title "v$VERSION" --generate-notes
           fi
