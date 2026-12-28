@@ -1,0 +1,7 @@
+<Project>
+    <!-- the default build target if not overridden in HollowKnightPath.props -->
+    <PropertyGroup Condition="'$(TargetFramework)' == '' And '$(CI)' != 'true' And '$(MSBuildIsRestoring)' != 'true'">
+        <TargetFramework>hk1512620</TargetFramework>
+    </PropertyGroup>
+    <Import Condition="Exists('$(MSBuildThisFileDirectory)../HollowKnightPath.props')" Project="$(MSBuildThisFileDirectory)../HollowKnightPath.props"/>
+</Project>
