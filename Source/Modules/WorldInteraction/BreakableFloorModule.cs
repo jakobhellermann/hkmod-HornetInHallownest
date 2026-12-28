@@ -64,7 +64,7 @@ public sealed class BreakableFloorModule : ModuleBase {
         quaking = true;
         floors.Clear();
         floorCols.Clear();
-        foreach (var fsm in UnityApi.FindAll<PlayMakerFSM>()) {
+        foreach (var fsm in PlayMakerFSM.FsmList.ToArray()) {
             if (fsm && fsm.FsmName == "quake_floor") {
                 fsm.SendEvent("QUAKE FALL START");
                 floors.Add(fsm);
