@@ -73,6 +73,7 @@ public sealed class BenchModule : ModuleBase {
         if (!pd.atBench) return;
         foreach (var fsm in UnityApi.FindAll<PlayMakerFSM>()) {
             if (fsm.FsmName != "Bench Control" || fsm.ActiveStateName is "Idle" or "Inert" or "") continue;
+            fsm.FsmVariables.GetFsmBool("RespawnResting").Value = false;
             fsm.enabled = false; // RestartOnEnable -> Init -> Check Start State -> Idle
             fsm.enabled = true;
         }
