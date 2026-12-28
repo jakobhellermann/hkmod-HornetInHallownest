@@ -1,6 +1,7 @@
 # Changelog
 
 ## _Unreleased_
+- Fix hornet's cocoon missing after loading a save at a bench in the same room
 
 ## 0.8.0
 - Fix hornet moving out of bounds when entering water

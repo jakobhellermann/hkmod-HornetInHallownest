@@ -1,11 +1,9 @@
 extern alias Silksong;
-using System;
 using HornetInHallownest.Bootstrap;
 using HornetInHallownest.Core;
 using Newtonsoft.Json;
 using Newtonsoft.Json.UnityConverters;
 using HornetInHallownest.Modules;
-using HornetInHallownest.Util;
 using Modding;
 
 namespace HornetInHallownest.Save;
@@ -72,7 +70,8 @@ public sealed class HornetSaveBridge : ModuleBase {
     // The API stashes a new HornetSaveData, without PlayerData, when the main menu loads, and nothing else for a slot
     // saved without the mod.
     internal static void Stash(HornetSaveData? data) {
-        if (data?.PlayerData == null) ResetPlayerData();
+        if (data?.PlayerData is { } json) JsonConvert.PopulateObject(json, Silksong::PlayerData.instance, ResetSettings);
+        else ResetPlayerData();
         pending = data;
         ApplyPending(); // apply now if the hero already exists; otherwise deferred to the post-spawn call
     }
@@ -80,18 +79,11 @@ public sealed class HornetSaveBridge : ModuleBase {
     internal static void ApplyPending() {
         var hero = HornetSpawner.Hornet;
         if (!hero) return; // hero not spawned yet, the post-spawn hook will call us again
-        var spd = Silksong::PlayerData.instance;
 
         if (pending is not { } data) return;
         pending = null;
 
-        if (data.PlayerData != null)
-            try {
-                JsonConvert.PopulateObject(data.PlayerData, spd, ResetSettings);
-                Resync();
-            } catch (Exception e) {
-                Log.Error($"[HornetSave] PopulateObject failed: {e.Message}");
-            }
+        if (data.PlayerData != null) Resync();
 
         var want = data.HornetActive ? ActiveHero.Hornet : ActiveHero.Knight;
         if (HeroSwitch.Active != want) HeroSwitch.SetActive(want);
