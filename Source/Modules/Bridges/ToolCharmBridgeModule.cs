@@ -83,8 +83,10 @@ public sealed class ToolCharmBridgeModule : ModuleBase {
             grimmchild = ScriptableObject.CreateInstance<GrimmchildTool>();
             grimmchild.name = GrimmchildTool.ToolName;
             grimmchild.type = Silksong::ToolItemType.Blue;
-            // A deserialized tool always has one, and ToolItem reads it unguarded; CreateInstance leaves it null.
-            grimmchild.alternateUnlockedTest = new Silksong::PlayerDataTest();
+            // Deserialized tools have these nested objects and ToolItem reads them
+            JsonUtility.FromJsonOverwrite(
+                """{"alternateUnlockedTest":{},"inventoryDescriptionMarginOverride":{"baseMarginOverride":{}}}""",
+                grimmchild);
         }
 
         list.Add(grimmchild);

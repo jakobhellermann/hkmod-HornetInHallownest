@@ -5,6 +5,7 @@
 - Fix hornet transitioning back into the previous room after falling into a down transition
 - 1.5.78: Fix the knight dying instantly from hazards with QoL installed
 - Add option to toggle the mod in mod options
+- Fix the tools menu breaking after selecting Grimmchild charm
 
 ## 0.7.1
 - Support using silksong 1.0.33339+ (Sea of Sorrow)
