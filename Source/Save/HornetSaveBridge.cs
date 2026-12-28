@@ -88,10 +88,6 @@ public sealed class HornetSaveBridge : ModuleBase {
         if (data.PlayerData != null)
             try {
                 JsonConvert.PopulateObject(data.PlayerData, spd, ResetSettings);
-                // HK PD owns the synced progression; the snapshot's copy can be stale. Masks picked up as Hornet before
-                // upgrades reached HK PD exist only in the snapshot, so carry them over before re-syncing.
-                var hk = PlayerData.instance;
-                if (spd.maxHealthBase > hk.maxHealthBase) hk.AddToMaxHealth(spd.maxHealthBase - hk.maxHealthBase);
                 Resync();
             } catch (Exception e) {
                 Log.Error($"[HornetSave] PopulateObject failed: {e.Message}");
