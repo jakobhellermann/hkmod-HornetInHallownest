@@ -5,82 +5,54 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.UnityConverters;
 using HornetInHallownest.Modules;
 using Modding;
+using SPlayerData = Silksong::PlayerData;
 
 namespace HornetInHallownest.Save;
 
-// Persists Hornet's Silksong PlayerData in modded savefile.
-// Since the modded settings may be loaded before the hornet is activated, stash to-be-loaded settings away until she is.
 public sealed class HornetSaveBridge : ModuleBase {
     public override string Id => "save-bridge";
+
+    private static JsonSerializerSettings SaveSettings => field ??= BuildSettings(ObjectCreationHandling.Auto);
+    private static JsonSerializerSettings LoadSettings => field ??= BuildSettings(ObjectCreationHandling.Replace);
+
+    private static HornetSaveData? pending;
 
     public override void Initialize() => ModHooks.NewGameHook += OnNewGame;
 
     protected override void OnDeinitialize() => ModHooks.NewGameHook -= OnNewGame;
 
-    // Matches Silksong's PlayerData serializer
-    private static JsonSerializerSettings SaveSettings => field ??= BuildSettings();
-
-    private static HornetSaveData? pending;
-
-    // Reset Hornet's data in place instead of swapping in a new instance: the GameManager, the hero and the HUD keep
-    // references to the current one.
-    private static void ResetPlayerData() {
-        var current = Silksong::PlayerData.instance;
-        var fresh = Silksong::PlayerData.CreateNewSingleton(false);
-        Silksong::PlayerData.instance = current;
-        JsonConvert.PopulateObject(JsonConvert.SerializeObject(fresh, SaveSettings), current, ResetSettings);
-        SilksongBootstrap.SeedPlayerData(current);
-        if (HornetSpawner.Hornet) Resync();
-    }
-
-    private static JsonSerializerSettings ResetSettings => field ??= BuildResetSettings();
-
-    private static JsonSerializerSettings BuildResetSettings() {
-        var s = BuildSettings();
-        s.ObjectCreationHandling = ObjectCreationHandling.Replace;
-        return s;
-    }
-
-    private static JsonSerializerSettings BuildSettings() {
-        var s = new JsonSerializerSettings {
-            DefaultValueHandling = DefaultValueHandling.Populate,
-            ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
-            NullValueHandling = NullValueHandling.Ignore,
-            MissingMemberHandling = MissingMemberHandling.Ignore
-        };
-        foreach (var c in UnityConverterInitializer.defaultUnityConvertersSettings.Converters) s.Converters.Add(c);
-        return s;
+    private static void OnNewGame() {
+        var startAsHornet = HornetInHallownest.LoadedInstance!.GlobalSettings.StartAsHornet;
+        Load(new HornetSaveData { HornetActive = startAsHornet });
     }
 
     internal static HornetSaveData Snapshot() {
         if (pending != null) return pending;
-        var spd = Silksong::PlayerData.instance;
+
         return new HornetSaveData {
             Version = 1,
-            PlayerData = JsonConvert.SerializeObject(spd, SaveSettings),
+            PlayerData = JsonConvert.SerializeObject(SPlayerData.instance, SaveSettings),
             HornetActive = HeroSwitch.HornetActive
         };
     }
 
-    private static void OnNewGame() =>
-        Stash(new HornetSaveData {
-            HornetActive = HornetInHallownest.LoadedInstance!.GlobalSettings.StartAsHornet
-        });
+    internal static void Load(HornetSaveData? data) {
+        var json = data?.PlayerData;
+        if (json != null) {
+            JsonConvert.PopulateObject(json, SPlayerData.instance, LoadSettings);
+        } else {
+            ResetPlayerData();
+            if (HornetSpawner.Hornet) Resync();
+        }
 
-    // The API stashes a new HornetSaveData, without PlayerData, when the main menu loads, and nothing else for a slot
-    // saved without the mod.
-    internal static void Stash(HornetSaveData? data) {
-        if (data?.PlayerData is { } json) JsonConvert.PopulateObject(json, Silksong::PlayerData.instance, ResetSettings);
-        else ResetPlayerData();
         pending = data;
-        ApplyPending(); // apply now if the hero already exists; otherwise deferred to the post-spawn call
+        ApplyPending();
     }
 
     internal static void ApplyPending() {
-        var hero = HornetSpawner.Hornet;
-        if (!hero) return; // hero not spawned yet, the post-spawn hook will call us again
+        if (!HornetSpawner.Hornet || pending == null) return;
 
-        if (pending is not { } data) return;
+        var data = pending;
         pending = null;
 
         if (data.PlayerData != null) Resync();
@@ -89,13 +61,34 @@ public sealed class HornetSaveBridge : ModuleBase {
         if (HeroSwitch.Active != want) HeroSwitch.SetActive(want);
     }
 
+    private static void ResetPlayerData() {
+        var current = SPlayerData.instance;
+        var fresh = SPlayerData.CreateNewSingleton(false);
+        SPlayerData.instance = current;
+
+        JsonConvert.PopulateObject(JsonConvert.SerializeObject(fresh, SaveSettings), current, LoadSettings);
+        SilksongBootstrap.SeedPlayerData(current);
+    }
+
     private static void Resync() {
         PlayerDataSyncModule.SyncHkToSs();
         CurrencyModule.Resync();
         ProgressionModule.Apply();
         HudRefresh.ResetHealthHud();
         HudRefresh.RefreshMaxSilkHud();
-        // A restore bypasses SetEquippedTools, so refresh them manually.
         ToolItemManagerBootstrap.RefreshBoundAttackTools();
+    }
+
+    private static JsonSerializerSettings BuildSettings(ObjectCreationHandling objectCreation) {
+        var settings = new JsonSerializerSettings {
+            DefaultValueHandling = DefaultValueHandling.Populate,
+            ObjectCreationHandling = objectCreation,
+            ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
+            NullValueHandling = NullValueHandling.Ignore,
+            MissingMemberHandling = MissingMemberHandling.Ignore
+        };
+        foreach (var converter in UnityConverterInitializer.defaultUnityConvertersSettings.Converters)
+            settings.Converters.Add(converter);
+        return settings;
     }
 }

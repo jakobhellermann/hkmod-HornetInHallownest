@@ -49,7 +49,7 @@ public class HornetInHallownest() : Mod("HornetInHallownest"),
     }
 
     public void OnLoadLocal(HornetSaveData s) {
-        if (initialized) HornetSaveBridge.Stash(s);
+        if (initialized) HornetSaveBridge.Load(s);
     }
 
     public void OnLoadGlobal(HornetGlobalSettings s) {
