@@ -1,6 +1,8 @@
 # Changelog
 
 ## _Unreleased_
+
+## 0.8.0
 - Fix hornet moving out of bounds when entering water
 - Fix hornet transitioning back into the previous room after falling into a down transition
 - Add option to toggle the mod in mod options
