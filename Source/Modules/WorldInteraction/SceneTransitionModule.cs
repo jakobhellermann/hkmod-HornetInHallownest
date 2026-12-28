@@ -240,6 +240,7 @@ public sealed class SceneTransitionModule : ModuleBase {
             OnFinishedEnteringScene,
             typeof(bool),
             typeof(bool));
+        Detour(typeof(GameManager), nameof(GameManager.FinishedEnteringScene), OnHkFinishedEnteringScene);
 
         // Dream entries warp in via a direct hero_ctrl.EnterSceneDreamGate() on the Knight (typed field call, no shim
         // redirects it), so Hornet's never runs. Flag it; Tick positions her and runs hers.
@@ -534,13 +535,9 @@ public sealed class SceneTransitionModule : ModuleBase {
         orig(self, setHazardMarker, preventRunBob);
         CancelArmedSlashes(self);
 
-        // HK's gameState is driven by the HK EnterScene, which finishes after Hornet. During that window she has control
-        // but gates are disabled during ENTERING_LEVEL, so dashing back through the transition keeps her out of bounds.
         if (HeroSwitch.HornetActive) {
             var hkGm = GameManager.UnsafeInstance;
-            if (hkGm != null && hkGm.gameState == GameState.ENTERING_LEVEL) {
-                hkGm.SetState(GameState.PLAYING);
-            }
+            if (hkGm != null && hkGm.gameState == GameState.ENTERING_LEVEL) hkGm.FinishedEnteringScene();
         }
 
         // A lie-down arrival returns control itself once she's up.
@@ -559,6 +556,11 @@ public sealed class SceneTransitionModule : ModuleBase {
         // no-op if the blanker isn't faded in (Idle/Faded Out ignore FADE OUT).
         if (!lieDownArrival) FadeBlankerOut("Blanker White");
         LogDebug("closed enterWithoutInput entry (RegainControl+AcceptInput+FADE OUT white; no HK arrival FSM here)");
+    }
+
+    private static void OnHkFinishedEnteringScene(Action<GameManager> orig, GameManager self) {
+        if (HeroSwitch.HornetActive && HornetSpawner.Hornet!.transitionState != SHeroTransition.WAITING_TO_TRANSITION) return;
+        orig(self);
     }
 
     // GameManager.OnNextLevelReady's regain ahead of every hero entry.
