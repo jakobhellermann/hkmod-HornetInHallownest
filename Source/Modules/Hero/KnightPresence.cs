@@ -59,18 +59,14 @@ internal sealed class KnightPresence : HeroPresence {
                 r.enabled = true;
         hiddenByUs.Clear();
 
-        if (go.TryGetComponent<HeroController>(out var hk)) {
-            hk.enabled = true;
-            // A Hornet-driven transition relinquished the Knight (controlReqlinquished set at transition start), but being
-            // inert its EnterScene never reached the closing RegainControl -> the flag sticks and blocks jump/abilities.
-            // Restore control (near-no-op if already held) + re-run StartControl (its closing call never ran either, so
-            // the anim controller stays frozen on the entry clip).
-            hk.RegainControl();
-            hk.GetComponent<HeroAnimationController>()?.StartControl();
-        }
+        var hk = HeroController.UnsafeInstance;
+        var wasInert = !hk.enabled;
+        hk.enabled = true;
 
-        // HK leaves the relinquished Knight's Rigidbody Kinematic; base re-enabled simulation but not the body type, so
-        // without this he floats. Restore Dynamic so he falls normally.
-        if (go.TryGetComponent<Rigidbody2D>(out var rb)) rb.bodyType = RigidbodyType2D.Dynamic;
+        // Bench Control relinquished him on sitting, and its Get Up regains control of whoever is "Hero" then
+        if (!wasInert || PlayerData.instance.atBench) return;
+        hk.RegainControl();
+        hk.StartAnimationControl();
+        go.GetComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Dynamic;
     }
 }
