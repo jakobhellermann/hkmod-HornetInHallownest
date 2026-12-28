@@ -2,6 +2,9 @@
     <PropertyGroup>
         <!-- Optional. If set, only build one version -->
         <TargetFramework>hk1512620</TargetFramework>
+
+        <!-- Reference your local game files instead of GameLibs, to see method bodies when using goto definition -->
+        <!-- <UseLocalGameAssemblies>true</UseLocalGameAssemblies> -->
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(TargetFramework)' == 'hk1578'">

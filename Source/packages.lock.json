@@ -2,6 +2,12 @@
   "version": 1,
   "dependencies": {
     ".NETStandard,Version=v2.0": {
+      "BepInEx.AssemblyPublicizer.MSBuild": {
+        "type": "Direct",
+        "requested": "[0.4.3, )",
+        "resolved": "0.4.3",
+        "contentHash": "Z8Qs3JTTHZG1q0DCqY+HFJ8xp92tkEXWyQ7roeWgUvn20tjv0ZNfAdyy13XrRS1jeEoN/weJc81747TbvvwaDg=="
+      },
       "HollowKnight.GameLibs": {
         "type": "Direct",
         "requested": "[1.0.3-hollowknight.1.5.78.11833.api77, 1.0.3-hollowknight.1.5.78.11833.api77]",
@@ -42,6 +48,12 @@
       }
     },
     ".NETStandard,Version=v2.1": {
+      "BepInEx.AssemblyPublicizer.MSBuild": {
+        "type": "Direct",
+        "requested": "[0.4.3, )",
+        "resolved": "0.4.3",
+        "contentHash": "Z8Qs3JTTHZG1q0DCqY+HFJ8xp92tkEXWyQ7roeWgUvn20tjv0ZNfAdyy13XrRS1jeEoN/weJc81747TbvvwaDg=="
+      },
       "HollowKnight.GameLibs": {
         "type": "Direct",
         "requested": "[1.0.3-hollowknight.1.5.12620.api78, 1.0.3-hollowknight.1.5.12620.api78]",
