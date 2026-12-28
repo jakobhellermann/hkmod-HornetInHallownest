@@ -94,7 +94,7 @@ public sealed class SwimModule : ModuleBase {
                 var carrierRegion = EnsureCarrier();
                 carrierRegion.transform.position = new Vector3(0f, hero.transform.position.y - SWaterRegion.ORIGINAL_HERO_OFFSET, 0f);
                 wc.EnterWaterRegion(carrierRegion);
-                
+
                 // so that TumbleOut's exit-recoil picks the correct side
                 wc.waterBounds = region.bounds;
             }
